@@ -1,0 +1,38 @@
+# Secrets — never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+service-account*.json
+credentials*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+
+# Claude Code personal overrides
+CLAUDE.local.md
+
+# Large generated audio — keep the three demo scenarios, ignore scratch recordings
+frontend/public/scenarios/scratch/
+*.raw
