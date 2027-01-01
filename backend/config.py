@@ -16,6 +16,12 @@ load_dotenv()
 
 LIVE_MODEL = "gemini-live-1"
 
+# Verified empirically 2027-01-01: the SDK default (v1) returns HTTP 404 on the
+# Live API WebSocket handshake. v1beta and v1alpha both work. v1beta is the
+# default here because v1alpha additionally gates ephemeral tokens, which we do
+# not use. Override with GEMINI_API_VERSION if that ever changes.
+DEFAULT_API_VERSION = "v1beta"
+
 # Fixed by the Live API. Not configurable, not negotiable.
 INPUT_SAMPLE_RATE_HZ = 16_000
 OUTPUT_SAMPLE_RATE_HZ = 24_000
@@ -34,14 +40,16 @@ class Settings:
     """Immutable view of the runtime configuration."""
 
     gemini_api_key: str
-    gemini_api_version: str | None
+    gemini_api_version: str
     allowed_origins: tuple[str, ...]
 
     @property
     def http_options(self) -> dict[str, str]:
-        """Client http_options, empty unless an API version is pinned."""
-        if self.gemini_api_version is None:
-            return {}
+        """Client http_options with the API version pinned.
+
+        Never return an empty dict here: leaving the version unset falls back
+        to v1, which 404s on the Live API handshake.
+        """
         return {"api_version": self.gemini_api_version}
 
 
@@ -58,7 +66,7 @@ def load_settings() -> Settings:
             "backend/.env and add a key from https://aistudio.google.com/apikey"
         )
 
-    api_version = os.environ.get("GEMINI_API_VERSION", "").strip() or None
+    api_version = os.environ.get("GEMINI_API_VERSION", "").strip() or DEFAULT_API_VERSION
 
     raw_origins = os.environ.get(
         "ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"

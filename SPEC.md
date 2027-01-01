@@ -66,10 +66,11 @@ flowchart LR
    ```
 
    - Latest release is **3.12.0**. Pin `google-genai>=3.12,<4`.
-   - **Open:** the claim that `v1` 404s on the Live API is not visible in the
-     SDK source — the only hard version gate found is `v1alpha`, required for
-     ephemeral tokens. Resolve empirically in Milestone 1: try the default
-     first, pin `v1beta` only if the connect fails.
+   - **Confirmed by test, 2027-01-01.** The SDK default (`v1`) returns
+     `HTTP 404` on the Live API WebSocket handshake — the connection is refused
+     before any config is evaluated. `v1beta` and `v1alpha` both connect.
+     `v1beta` is the default in `config.py`; `v1alpha` is only needed for
+     ephemeral tokens, which the backend does not use.
 
 2. **Model selection**
    - Use `model="gemini-live-1"` over `BidiGenerateContent` WebSockets.
@@ -77,11 +78,9 @@ flowchart LR
      `gemini-live-duplex-1`, `gemini-4-live`, `gemini-4-live-translate`, and
      `gemini-transcribe-live-1`.
    - `thinking_level` is **confirmed** in the SDK types.
-   - **Unconfirmed:** that `google_search` grounding and custom
-     `function_declarations` can coexist in one `LiveConnectConfig`. The whole
-     debunk feature depends on this. Test it in the first hour of Milestone 1;
-     if they conflict, fall back to a second non-live Gemini call for grounding,
-     triggered by the tool call.
+   - **Confirmed by test, 2027-01-01.** `google_search` grounding and custom
+     `function_declarations` coexist in one `LiveConnectConfig`. The session
+     opens and accepts both. No fallback needed; build §3B as written.
 
 3. **Exact audio formats**
    - **Upstream** (browser → backend → Gemini): raw 16-bit PCM, **16 kHz**,
@@ -310,14 +309,38 @@ Sequenced so there is a working end-to-end demo by day 2.
 
 ## 8. Open Items
 
-Verified on 2027-01-01 against the Live API docs and `googleapis/python-genai`
-source: model id `gemini-live-1`, `send_context_update()`, `interaction_status`
-with `IN_PROGRESS`/`IDLE`, `thinking_level`, and `google-genai` 3.12.0.
+All three assumptions from the original spec were tested on 2027-01-01 with
+`scripts/check_tool_compatibility.py` against a real API key.
 
-Two items remain, both cheap to settle on day 1:
+**Resolved:**
 
-| # | Open item | Blocks | How to settle |
-| --- | --- | --- | --- |
-| 1 | Can `google_search` grounding and custom `function_declarations` coexist in one `LiveConnectConfig`? | The debunk feed — the core of Potential Impact and Innovation | Build the config, connect, send 5 seconds of audio. Fails fast with a config error if not. Do this first. |
-| 2 | Is `v1beta` pinning needed, or does the default work? | Milestone 1 setup only | Connect with defaults; pin `v1beta` only on failure. |
-| 3 | Free-tier Live API rate limits and concurrent-session caps under judging load | Milestone 4 | Check current rate-limit docs before deploy; add a queue or a graceful "demo busy" state if the cap is low. |
+| Item | Answer |
+| --- | --- |
+| Model `gemini-live-1` | Exists and connects |
+| `send_context_update(system_instruction=, tools=)` | Exists in `live.py` |
+| `interaction_status` `IN_PROGRESS`/`IDLE` | Exists, always sent with `turn_complete` |
+| Search grounding + custom function in one config | **Works.** Build §3B as specified |
+| API version | **`v1beta` required.** `v1` 404s at the handshake |
+| `google-genai` version | 3.12.0 |
+
+**Still open — now the main project risk:**
+
+Free-tier Live API quota is very small. Nine short connects, opened and closed
+without sending audio, exhausted it:
+
+    APIError: 1011 You exceeded your current quota, please check your plan
+    and billing details.
+
+This matters more than anything else left in this document. CallShield streams
+continuous audio, which bills far more heavily than a bare connect, and judges
+will hit the deployed app concurrently during the Jan 11-15 window. A free-tier
+key will not survive either the build or the judging.
+
+Mitigation, in order:
+
+1. Set up Prepay billing and claim the Google AI Pro monthly API credits before
+   writing the bridge, so development is not throttled.
+2. Add a concurrency cap and a clear "demo at capacity, try again shortly"
+   state in the UI rather than letting the socket die silently in front of a
+   judge.
+3. Keep the three preloaded scenarios short. Every second of audio is billed.

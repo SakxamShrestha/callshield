@@ -22,6 +22,9 @@ Full event rules, judging rubric, disqualifying requirements, and the submission
 
 - Model: `gemini-live-1` over `BidiGenerateContent` WebSockets.
 - SDK: `google-genai>=3.12,<4`. Never `google-generativeai` — that package is deprecated and its patterns do not apply.
+- **Pin `api_version="v1beta"`.** The SDK default (`v1`) returns HTTP 404 on the Live API handshake. `config.py` defaults to this; do not "simplify" it away.
+- Google Search grounding and custom `function_declarations` can share one `LiveConnectConfig` — tested, works.
+- Free-tier Live API quota is tiny (roughly nine bare connects). Assume a paid key is required and never write code that opens a session just to probe something.
 - Mid-session persona pivot is `await session.send_context_update(system_instruction=..., tools=...)`. It exists; use it rather than tearing down and reopening the session.
 - Prefer `LiveServerContent.interaction_status` (`IN_PROGRESS` / `IDLE`) over `turn_complete` alone for turn state — async tools and background reasoning continue after `turn_complete`.
 - Audio is 16 kHz 16-bit mono LE upstream, 24 kHz 16-bit mono LE downstream. These are not negotiable and not configurable.

@@ -73,6 +73,12 @@ async def try_config(client: genai.Client, label: str, tools: list[types.Tool]) 
         return False
     except Exception as exc:  # noqa: BLE001 - we want the API's own wording verbatim
         print(f"  FAIL  {label}: {type(exc).__name__}: {exc}")
+        if "404" in str(exc):
+            print(
+                "        A 404 here is the handshake failing, not the tools being "
+                "refused.\n"
+                "        The api_version is wrong - try GEMINI_API_VERSION=v1beta."
+            )
         return False
 
 
@@ -85,11 +91,13 @@ async def main() -> int:
 
     client = genai.Client(
         api_key=settings.gemini_api_key,
-        http_options=settings.http_options or None,
+        http_options=settings.http_options,
     )
 
-    version = settings.gemini_api_version or "SDK default"
-    print(f"Checking tool compatibility on {LIVE_MODEL} (api_version: {version})\n")
+    print(
+        f"Checking tool compatibility on {LIVE_MODEL} "
+        f"(api_version: {settings.gemini_api_version})\n"
+    )
 
     results = {}
     for label, tools in CASES:
@@ -101,6 +109,11 @@ async def main() -> int:
         print("Search grounding and emit_threat_alert can share one config.")
         print("Build the bridge as specified in SPEC.md section 3B.")
         return 0
+
+    if all(not ok for ok in results.values()):
+        print("Every case failed the same way, so this is a connection problem,")
+        print("not a tools problem. Check the api_version and the model id first.")
+        return 1
 
     print("The combined config was rejected. SPEC.md section 8 item 1 is now live.")
     print("Fall back to: keep emit_threat_alert on the live session, and have the")
