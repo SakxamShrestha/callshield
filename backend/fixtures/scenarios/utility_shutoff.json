@@ -1,0 +1,93 @@
+{
+  "id": "utility_shutoff",
+  "title": "Fake electric utility threatening a shutoff in 30 minutes",
+  "timeline": [
+    {
+      "at": 1.0,
+      "type": "transcript",
+      "speaker": "CALLER",
+      "text": "Hello, this is the disconnection department calling about your electric account. Our records show a past due balance of three hundred and twelve dollars."
+    },
+    {
+      "at": 4.0,
+      "type": "status",
+      "interaction_status": "IN_PROGRESS"
+    },
+    {
+      "at": 5.5,
+      "type": "transcript",
+      "speaker": "CALLER",
+      "text": "A technician has been dispatched to your address. Power will be disconnected in approximately thirty minutes unless payment is received."
+    },
+    {
+      "at": 8.0,
+      "type": "tool_call",
+      "name": "emit_threat_alert",
+      "args": {
+        "risk_score": 88,
+        "severity": "HIGH",
+        "tactic": "Manufactured Urgency + Shutoff Threat",
+        "caller_claim": "A technician is en route and power will be disconnected in 30 minutes unless you pay now.",
+        "verification_status": "CONTRADICTED",
+        "debunk_summary": "Utilities are required to give written notice before a disconnection, typically days or weeks ahead. A 30 minute phone warning is not how shutoffs work.",
+        "source_url": "https://consumer.ftc.gov/articles/how-avoid-utility-scam",
+        "do_not_say": "Do not pay anything based on this call."
+      }
+    },
+    {
+      "at": 12.0,
+      "type": "transcript",
+      "speaker": "CALLER",
+      "text": "I can hold the technician if you send the payment by Zelle right now to our billing department. I'll give you the number."
+    },
+    {
+      "at": 14.5,
+      "type": "tool_call",
+      "name": "emit_threat_alert",
+      "args": {
+        "risk_score": 96,
+        "severity": "CRITICAL",
+        "tactic": "Irreversible Payment Channel",
+        "caller_claim": "Send the payment by Zelle to the billing department number I give you.",
+        "verification_status": "CONTRADICTED",
+        "debunk_summary": "Utilities do not take payment by Zelle to a phone number. Zelle is instant and cannot be reversed, which is exactly why scammers ask for it.",
+        "source_url": "https://www.zellepay.com/pay-it-safe",
+        "do_not_say": "Do not send money by Zelle. That payment cannot be undone."
+      }
+    },
+    {
+      "at": 18.0,
+      "type": "transcript",
+      "speaker": "CALLER",
+      "text": "Ma'am, I have the technician on the other line. I need a confirmation number in the next two minutes or I have to let him proceed."
+    },
+    {
+      "at": 20.0,
+      "type": "tool_call",
+      "name": "emit_threat_alert",
+      "args": {
+        "risk_score": 97,
+        "severity": "CRITICAL",
+        "tactic": "Countdown Pressure",
+        "caller_claim": "I need a confirmation number in the next two minutes or the technician proceeds.",
+        "verification_status": "SCAM_PATTERN",
+        "debunk_summary": "The shrinking deadline exists to stop you thinking. Your account is almost certainly fine, and you can confirm it on the number on your bill.",
+        "source_url": "https://consumer.ftc.gov/articles/how-avoid-utility-scam",
+        "do_not_say": "Hang up and call the number printed on your actual bill."
+      }
+    },
+    {
+      "at": 23.0,
+      "type": "status",
+      "interaction_status": "IDLE",
+      "turn_complete": true
+    }
+  ],
+  "staller_lines": [
+    "Three hundred and twelve? That can't be right, I pay that by the automatic thing every month.",
+    "Which address do you have for me, dear? I moved in ninety-eight but the post still goes both places.",
+    "Zelle. Is that the one on the phone? My daughter set something up but I've never once used it.",
+    "Let me get the bill, it's on the fridge. Don't hang up now, I'm slow on the stairs.",
+    "I've got it here, but the print is so small. Do you have a moment while I find the magnifier?"
+  ]
+}

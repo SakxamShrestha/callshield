@@ -68,9 +68,7 @@ def load_settings() -> Settings:
 
     api_version = os.environ.get("GEMINI_API_VERSION", "").strip() or DEFAULT_API_VERSION
 
-    raw_origins = os.environ.get(
-        "ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
-    )
+    raw_origins = os.environ.get("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
     origins = tuple(o.strip() for o in raw_origins.split(",") if o.strip())
 
     return Settings(

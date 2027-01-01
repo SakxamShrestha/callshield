@@ -27,3 +27,8 @@ select = ["E", "F", "I", "UP", "B", "ASYNC"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+# The backend is a flat module layout, not an installed package, so the test
+# run needs the backend directory itself importable.
+pythonpath = ["."]
+testpaths = ["tests"]

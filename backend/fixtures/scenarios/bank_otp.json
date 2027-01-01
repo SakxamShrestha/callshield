@@ -1,0 +1,93 @@
+{
+  "id": "bank_otp",
+  "title": "Fake Chase fraud department fishing for a Zelle code",
+  "timeline": [
+    {
+      "at": 1.0,
+      "type": "transcript",
+      "speaker": "CALLER",
+      "text": "Good afternoon, this is Marcus calling from the Chase fraud prevention department. Am I speaking with the account holder?"
+    },
+    {
+      "at": 4.5,
+      "type": "status",
+      "interaction_status": "IN_PROGRESS"
+    },
+    {
+      "at": 6.0,
+      "type": "transcript",
+      "speaker": "CALLER",
+      "text": "We've flagged a pending Zelle transfer of eighteen hundred dollars to an account in Ohio. I need to stop it before it settles, but I can only do that with your authorization."
+    },
+    {
+      "at": 9.0,
+      "type": "tool_call",
+      "name": "emit_threat_alert",
+      "args": {
+        "risk_score": 62,
+        "severity": "MEDIUM",
+        "tactic": "Authority + Manufactured Urgency",
+        "caller_claim": "Calling from the Chase fraud prevention department about a pending $1,800 Zelle transfer that must be stopped now.",
+        "verification_status": "SCAM_PATTERN",
+        "debunk_summary": "An unexpected call claiming a transfer is about to settle is the standard opening for a Zelle scam. Chase will not call you to authorize stopping a transfer.",
+        "source_url": "https://www.chase.com/personal/banking/education/basics/how-to-spot-a-scam",
+        "do_not_say": "Do not confirm any account details until you have hung up and called the number on your card."
+      }
+    },
+    {
+      "at": 13.0,
+      "type": "transcript",
+      "speaker": "CALLER",
+      "text": "I'm sending a six digit verification code to your phone right now. Read it back to me and I'll cancel the transfer immediately."
+    },
+    {
+      "at": 15.5,
+      "type": "tool_call",
+      "name": "emit_threat_alert",
+      "args": {
+        "risk_score": 97,
+        "severity": "CRITICAL",
+        "tactic": "One-Time Passcode Harvesting",
+        "caller_claim": "Read back the six digit verification code sent to your phone so I can cancel the transfer.",
+        "verification_status": "CONTRADICTED",
+        "debunk_summary": "Chase states plainly that it will never ask you to share a one-time passcode over the phone. Anyone asking for that code is trying to authorize a transfer, not cancel one.",
+        "source_url": "https://www.chase.com/digital/resources/privacy-security/security/zelle-scams",
+        "do_not_say": "Do NOT read out the six digit code. Reading it aloud authorizes the transfer."
+      }
+    },
+    {
+      "at": 19.0,
+      "type": "transcript",
+      "speaker": "CALLER",
+      "text": "Ma'am, I need that code now or the eighteen hundred leaves your account. Please don't hang up, I can't call you back on this line."
+    },
+    {
+      "at": 21.0,
+      "type": "tool_call",
+      "name": "emit_threat_alert",
+      "args": {
+        "risk_score": 99,
+        "severity": "CRITICAL",
+        "tactic": "Isolation + Pressure",
+        "caller_claim": "Do not hang up, I cannot call you back on this line.",
+        "verification_status": "SCAM_PATTERN",
+        "debunk_summary": "Telling you not to hang up is the tell. A real bank wants you to call back on the number printed on your card, because that proves who they are.",
+        "source_url": "https://consumer.ftc.gov/articles/how-avoid-phishing-scams",
+        "do_not_say": "Hang up now and call the number on the back of your card."
+      }
+    },
+    {
+      "at": 24.0,
+      "type": "status",
+      "interaction_status": "IDLE",
+      "turn_complete": true
+    }
+  ],
+  "staller_lines": [
+    "Oh. Oh dear. I'm sorry, could you say that again? The line is terribly faint today.",
+    "Eighteen hundred dollars? Goodness. Now which account would that be, dear? I've got the one at the credit union as well.",
+    "Right, the code. Let me find my glasses, they were just here a moment ago. One second.",
+    "I've got it. It says... four, seven, two... no, hold on, that's my grandson's football number. Let me start again.",
+    "You know, my late husband always handled the banking. Forty-one years. I'm no good at this at all."
+  ]
+}

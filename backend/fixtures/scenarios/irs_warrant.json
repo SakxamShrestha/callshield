@@ -1,0 +1,93 @@
+{
+  "id": "irs_warrant",
+  "title": "Fake IRS agent demanding gift cards",
+  "timeline": [
+    {
+      "at": 1.0,
+      "type": "transcript",
+      "speaker": "CALLER",
+      "text": "This is Officer Daniel Reed, badge number four four seven one, calling from the Internal Revenue Service enforcement division."
+    },
+    {
+      "at": 4.0,
+      "type": "status",
+      "interaction_status": "IN_PROGRESS"
+    },
+    {
+      "at": 5.5,
+      "type": "transcript",
+      "speaker": "CALLER",
+      "text": "There is a federal arrest warrant filed against your social security number for unpaid back taxes of four thousand two hundred dollars."
+    },
+    {
+      "at": 8.0,
+      "type": "tool_call",
+      "name": "emit_threat_alert",
+      "args": {
+        "risk_score": 94,
+        "severity": "CRITICAL",
+        "tactic": "Impersonating Law Enforcement + Arrest Threat",
+        "caller_claim": "A federal arrest warrant has been filed against your SSN for $4,200 in unpaid back taxes.",
+        "verification_status": "CONTRADICTED",
+        "debunk_summary": "The IRS does not call to announce arrest warrants. It contacts people by mail first, and it never threatens immediate arrest over the phone.",
+        "source_url": "https://www.irs.gov/newsroom/tax-scams-consumer-alerts",
+        "do_not_say": "Do not confirm your social security number or date of birth."
+      }
+    },
+    {
+      "at": 12.0,
+      "type": "transcript",
+      "speaker": "CALLER",
+      "text": "You can settle this today. Go to any pharmacy, purchase four Apple gift cards of one thousand dollars each, and read me the numbers on the back."
+    },
+    {
+      "at": 14.5,
+      "type": "tool_call",
+      "name": "emit_threat_alert",
+      "args": {
+        "risk_score": 100,
+        "severity": "CRITICAL",
+        "tactic": "Gift Card Payment Demand",
+        "caller_claim": "Settle the tax debt by buying four $1,000 Apple gift cards and reading the numbers over the phone.",
+        "verification_status": "CONTRADICTED",
+        "debunk_summary": "No government agency accepts gift cards as payment, ever. A gift card request is proof on its own that this is a scam.",
+        "source_url": "https://consumer.ftc.gov/articles/gift-card-scams",
+        "do_not_say": "Do not buy gift cards. Do not read any card numbers aloud."
+      }
+    },
+    {
+      "at": 18.0,
+      "type": "transcript",
+      "speaker": "CALLER",
+      "text": "Stay on the line with me while you drive to the store. If you disconnect, the warrant executes and local police will be dispatched."
+    },
+    {
+      "at": 20.0,
+      "type": "tool_call",
+      "name": "emit_threat_alert",
+      "args": {
+        "risk_score": 100,
+        "severity": "CRITICAL",
+        "tactic": "Isolation + Police Threat",
+        "caller_claim": "Stay on the line while driving to the store or police will be dispatched.",
+        "verification_status": "SCAM_PATTERN",
+        "debunk_summary": "Keeping you on the phone so you cannot check with anyone is the core of this scam. There is no warrant and no dispatch.",
+        "source_url": "https://www.irs.gov/newsroom/tax-scams-consumer-alerts",
+        "do_not_say": "Hang up. Nothing happens if you hang up."
+      }
+    },
+    {
+      "at": 23.0,
+      "type": "status",
+      "interaction_status": "IDLE",
+      "turn_complete": true
+    }
+  ],
+  "staller_lines": [
+    "I'm sorry, officer, could you repeat the badge number? I want to write it down properly.",
+    "Four thousand two hundred? But I had my taxes done at the place by the pharmacy. Sheila does them every year.",
+    "Apple gift cards. Now is that the same as the iTunes ones? My grandson got me one of those for Christmas.",
+    "I'd have to take the bus to the pharmacy, dear, I don't drive anymore. Is there a later one you could call back on?",
+    "Hold on, someone's at the door. Don't go anywhere."
+  ]
+}
