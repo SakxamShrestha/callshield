@@ -16,6 +16,7 @@ import { DebunkFeed } from "@/components/DebunkFeed";
 import { DoNotSayBanner } from "@/components/DoNotSayBanner";
 import { LiveTranscript } from "@/components/LiveTranscript";
 import { StallerBanner } from "@/components/StallerBanner";
+import { VoicemailDrop } from "@/components/VoicemailDrop";
 import { ThreatMeter } from "@/components/ThreatMeter";
 import { useCallShield } from "@/hooks/useCallShield";
 
@@ -35,6 +36,13 @@ export default function CallScreen() {
     void call.startCall({ kind: "microphone" }, scenarioId);
   }, [call, scenarioId]);
 
+  const startVoicemail = useCallback(
+    (file: File) => {
+      void call.startCall({ kind: "recording", file }, scenarioId);
+    },
+    [call, scenarioId],
+  );
+
   const connecting = call.status === "connecting";
   const live = call.status === "live";
   const onCall = live || connecting;
@@ -48,13 +56,24 @@ export default function CallScreen() {
           <p className="text-sm text-zinc-400">
             Start a call to see CallShield work. Each recording plays through your
             speakers while the identical audio stream goes to Gemini, so what you
-            hear and what the model hears are the same call.
+            hear and what the model hears are the same call. Or skip the samples
+            and check a real voicemail off your own phone.
           </p>
           <CallStarter
             busy={connecting}
             onStartScenario={startScenario}
             onStartMicrophone={startMicrophone}
           />
+
+          <div className="flex items-center gap-3 py-1">
+            <hr className="flex-1 border-zinc-900" />
+            <span className="text-[11px] uppercase tracking-[0.15em] text-zinc-600">
+              or use your own
+            </span>
+            <hr className="flex-1 border-zinc-900" />
+          </div>
+
+          <VoicemailDrop busy={connecting} onSubmit={startVoicemail} />
         </section>
       ) : null}
 

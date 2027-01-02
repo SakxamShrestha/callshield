@@ -16,7 +16,8 @@ const WORKLET_URL = "/pcm-processor.js";
 
 export type CaptureSource =
   | { kind: "microphone" }
-  | { kind: "scenario"; url: string };
+  | { kind: "scenario"; url: string }
+  | { kind: "recording"; file: File };
 
 export interface CaptureEngineOptions {
   /** Receives each 16 kHz PCM chunk, ready to put on the wire. */
@@ -80,10 +81,7 @@ export class CaptureEngine {
     worklet.connect(sink);
     sink.connect(context.destination);
 
-    this.source =
-      source.kind === "microphone"
-        ? await this.startMicrophone(context)
-        : await this.startScenario(context, source.url);
+    this.source = await this.startSource(context, source);
 
     this.source.connect(worklet);
   }
@@ -113,6 +111,20 @@ export class CaptureEngine {
     }
   }
 
+  private async startSource(context: AudioContext, source: CaptureSource): Promise<AudioNode> {
+    if (source.kind === "microphone") {
+      return this.startMicrophone(context);
+    }
+    if (source.kind === "recording") {
+      return this.startBuffer(context, await source.file.arrayBuffer(), source.file.name);
+    }
+    const response = await fetch(source.url);
+    if (!response.ok) {
+      throw new Error(`could not load ${source.url} (${response.status})`);
+    }
+    return this.startBuffer(context, await response.arrayBuffer(), source.url);
+  }
+
   private async startMicrophone(context: AudioContext): Promise<AudioNode> {
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: {
@@ -126,13 +138,28 @@ export class CaptureEngine {
     return context.createMediaStreamSource(stream);
   }
 
-  private async startScenario(context: AudioContext, url: string): Promise<AudioNode> {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`could not load ${url} (${response.status})`);
+  /**
+   * Play an already-fetched recording and stream it to the model at once.
+   *
+   * This is the path a shared voicemail takes. decodeAudioData handles whatever
+   * container the phone exported - m4a, mp3, amr, wav - and resamples it into
+   * the context, so the worklet downstream sees the same 16 kHz it always does.
+   */
+  private async startBuffer(
+    context: AudioContext,
+    encoded: ArrayBuffer,
+    label: string,
+  ): Promise<AudioNode> {
+    let buffer: AudioBuffer;
+    try {
+      buffer = await context.decodeAudioData(encoded);
+    } catch {
+      // Browsers throw a bare DOMException here, which tells the user nothing.
+      throw new Error(
+        `Could not read ${label}. Try an m4a, mp3, wav or amr file — ` +
+          "that is what phones export voicemail as.",
+      );
     }
-    const encoded = await response.arrayBuffer();
-    const buffer = await context.decodeAudioData(encoded);
 
     const node = context.createBufferSource();
     node.buffer = buffer;
